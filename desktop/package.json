@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Glowcut video editor for Windows, macOS and Linux",
   "author": "Lewe Tech Oy <support@lewetech.info>",
-  "homepage": "https://lewetech.info/glowcut/",
+  "homepage": "https://glowcut.lewetech.info/",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
