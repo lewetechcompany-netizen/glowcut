@@ -1,0 +1,50 @@
+{
+  "name": "glowcut",
+  "productName": "Glowcut",
+  "version": "1.0.0",
+  "description": "Glowcut video editor for Windows, macOS and Linux",
+  "author": "Lewe Tech Oy <lenni@lewetech.info>",
+  "homepage": "https://lewetechcompany-netizen.github.io/glowcut/",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "app": "node prepare.js",
+    "start": "npm run app && electron .",
+    "dist": "npm run app && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "info.lewetech.glowcut",
+    "productName": "Glowcut",
+    "copyright": "© 2027 Lewe Tech Oy",
+    "files": ["main.js", "preload.js", "app/**/*"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "asar": false,
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png", "artifactName": "Glowcut-Setup.exe" },
+    "nsis": { "oneClick": true, "perMachine": false, "deleteAppDataOnUninstall": false },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.video",
+      "icon": "build/icon-mac.png",
+      "artifactName": "Glowcut.dmg",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "Glowcut uses the camera only when you record a video inside the editor.",
+        "NSMicrophoneUsageDescription": "Glowcut uses the microphone only when you record a voice-over or a video inside the editor."
+      }
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "deb", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "synopsis": "Video editor",
+      "maintainer": "Lewe Tech Oy <lenni@lewetech.info>",
+      "artifactName": "Glowcut.${ext}"
+    }
+  }
+}
