@@ -2,7 +2,7 @@
 
 Glowcut is a video editor by Lewe Tech Oy for phones, computers and web browsers.
 
-Website and browser version: https://lewetechcompany-netizen.github.io/glowcut/
+Website and browser version: https://lewetech.info/glowcut/ (mirror: https://lewetechcompany-netizen.github.io/glowcut/)
 
 | Folder | What it is |
 |---|---|

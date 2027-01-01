@@ -3,8 +3,8 @@
   "productName": "Glowcut",
   "version": "1.0.0",
   "description": "Glowcut video editor for Windows, macOS and Linux",
-  "author": "Lewe Tech Oy <lenni@lewetech.info>",
-  "homepage": "https://lewetechcompany-netizen.github.io/glowcut/",
+  "author": "Lewe Tech Oy <support@lewetech.info>",
+  "homepage": "https://lewetech.info/glowcut/",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
@@ -43,7 +43,7 @@
       "icon": "build/icon.png",
       "category": "AudioVideo",
       "synopsis": "Video editor",
-      "maintainer": "Lewe Tech Oy <lenni@lewetech.info>",
+      "maintainer": "Lewe Tech Oy <support@lewetech.info>",
       "artifactName": "Glowcut.${ext}"
     }
   }
