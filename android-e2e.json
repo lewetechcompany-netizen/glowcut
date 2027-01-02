@@ -1,0 +1,75 @@
+{
+ "steps": [
+  {
+   "step": "home screen",
+   "ok": true,
+   "value": true
+  },
+  {
+   "step": "new vertical project",
+   "ok": true,
+   "value": true
+  },
+  {
+   "step": "colour clip",
+   "ok": true,
+   "value": 1
+  },
+  {
+   "step": "title",
+   "ok": true,
+   "value": 2
+  },
+  {
+   "step": "library stills shipped with the app",
+   "ok": true,
+   "value": 9
+  },
+  {
+   "step": "effect sample and add",
+   "ok": true,
+   "value": true
+  },
+  {
+   "step": "generated music",
+   "ok": true,
+   "value": 3
+  },
+  {
+   "step": "export started",
+   "ok": true,
+   "value": true
+  },
+  {
+   "step": "export finished",
+   "ok": true,
+   "value": "480 \u00d7 854 \u00b7 848 KB"
+  },
+  {
+   "step": "saved to gallery",
+   "ok": true,
+   "value": "480 \u00d7 854 \u00b7 848 KB \u00b7 Saved"
+  },
+  {
+   "step": "save before leaving",
+   "ok": true,
+   "value": 1
+  }
+ ],
+ "ok": true,
+ "url": "https://localhost/",
+ "device": {
+  "ua": "Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36",
+  "lang": "en-US",
+  "native": true,
+  "platform": "android",
+  "webgl2": true,
+  "size": "412x842",
+  "safeTop": "0px",
+  "h264enc": true,
+  "aacenc": true,
+  "opusenc": true
+ },
+ "exportSeconds": 37,
+ "gallery": "total 856\n-rwxrwx--- 1 u0_a200 media_rw 868521 2027-01-02 15:37 Untitled video.mp4"
+}
