@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """End-to-end check of the Android app on an emulator, driven through the WebView's debugging port:
-new project -> colour clip + title + generated music -> export -> save to the gallery. Writes out/android-e2e.json."""
+new project -> colour clip + title + effect sample + generated music -> export -> save to the gallery -> save and leave. Writes out/android-e2e.json."""
 import json, os, subprocess, sys, time, urllib.request
 import websocket
 
@@ -50,10 +50,15 @@ def ev(expr, timeout=120):
 
 HELP = """
 window.__w = (f, ms) => new Promise((res) => { const t0 = Date.now(); (function go() { let v = null; try { v = f(); } catch (e) {} if (v) res(v === true ? true : v); else if (Date.now() - t0 > ms) res(null); else setTimeout(go, 250); })(); });
-window.__tab = async (label) => { const find = () => [...document.querySelectorAll('.mbar button')].find((b) => b.innerText.trim() === label);
-  if (!find()) { document.querySelector('.mbar button')?.click(); await new Promise((r) => setTimeout(r, 400)); }
-  const b = find(); if (!b) return false; b.click(); return !!(await __w(() => document.querySelector('.sheet'), 5000)); };
-window.__close = async () => { document.querySelector('.scrim')?.click(); await new Promise((r) => setTimeout(r, 400)); return true; };
+window.__q = (sel) => document.querySelector(sel);
+window.__n = (sel) => document.querySelectorAll(sel).length;
+// Opens a library tab from the bottom bar. With a clip selected the bar shows clip actions, so the clip is let go of first.
+window.__bar = async (id) => { __q('[data-t="sheet-close"]')?.click(); await new Promise((r) => setTimeout(r, 300));
+  if (__q('[data-t="c-back"]')) { __q('[data-t="c-back"]').click(); await new Promise((r) => setTimeout(r, 300)); }
+  const b = __q('[data-t="m-' + id + '"]'); if (!b) return false; b.click();
+  if (!(await __w(() => __q('[data-t="sheet"]'), 6000))) return false;
+  await new Promise((r) => setTimeout(r, 500)); return true; };
+window.__close = async () => { __q('[data-t="sheet-close"]')?.click(); await new Promise((r) => setTimeout(r, 400)); return true; };
 true
 """
 def step(name, expr, timeout=120, need=True):
@@ -76,17 +81,21 @@ res['device'] = ev("""(async () => { const sup = async (f) => { try { return (aw
     opusenc: await sup(() => AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 })) }; })()""")
 print('device', res['device'], flush=True)
 time.sleep(1); shot('android-home.png')
-step('new vertical project', "(async () => { document.querySelectorAll('.fmt')[1].click(); return !!(await __w(() => document.querySelector('.tl'), 20000)); })()")
-step('colour clip', "(async () => { if (!(await __tab('Media'))) return false; document.querySelector('.sheet .sm .tile').click(); await __w(() => document.querySelectorAll('.clip').length >= 1, 8000); await __close(); return document.querySelectorAll('.clip').length; })()")
-step('title', "(async () => { if (!(await __tab('Text'))) return false; document.querySelector('.sheet .tt').click(); await __w(() => document.querySelectorAll('.clip').length >= 2, 8000); await __close(); return document.querySelectorAll('.clip').length; })()")
-step('generated music', "(async () => { if (!(await __tab('Audio'))) return false; [...document.querySelectorAll('.sheet .btn.primary')].pop().click(); const ok = await __w(() => document.querySelectorAll('.clip').length >= 3, 240000); await __close(); return ok ? document.querySelectorAll('.clip').length : false; })()", 300)
+step('new vertical project', "(async () => { __q('[data-t=\"fmt-9:16\"]').click(); return !!(await __w(() => __q('[data-t=\"timeline\"]'), 20000)); })()")
+step('colour clip', "(async () => { if (!(await __bar('media'))) return false; __q('[data-t=\"sheet\"] .extras .tile').click(); await __w(() => __n('[data-t=\"clip\"]') >= 1, 8000); await __close(); return __n('[data-t=\"clip\"]'); })()")
+step('title', "(async () => { if (!(await __bar('text'))) return false; const b = await __w(() => __q('[data-t=\"title-headline\"] .plus'), 8000); if (!b) return false; b.click(); await __w(() => __n('[data-t=\"clip\"]') >= 2, 8000); await __close(); return __n('[data-t=\"clip\"]'); })()")
+step('library stills shipped with the app', "(async () => { if (!(await __bar('effects'))) return false; const ok = await __w(() => { const t = [...document.querySelectorAll('[data-t^=\"effect-\"] img')]; return t.length >= 4 && t.every((i) => i.complete && i.naturalWidth > 0 && i.getAttribute('src').includes('thumbs/')); }, 10000); return ok ? __n('[data-t^=\"effect-\"] img') : false; })()")
+step('effect sample and add', "(async () => { __q('[data-t=\"effect-vhs\"]').click(); if (!(await __w(() => __q('[data-t=\"demo\"]'), 15000))) return false; __q('[data-t=\"demo-add\"]').click(); await new Promise((r) => setTimeout(r, 600)); await __close(); return !__q('[data-t=\"demo\"]'); })()")
+step('generated music', "(async () => { if (!(await __bar('audio'))) return false; const b = await __w(() => __q('[data-t=\"track-add\"]'), 8000); if (!b) return false; b.click(); const ok = await __w(() => __n('.trow.k-audio [data-t=\"clip\"]') >= 1, 280000); await __close(); return ok ? __n('[data-t=\"clip\"]') : false; })()", 320)
 time.sleep(1); shot('android-editor.png')
-step('export started', "(async () => { document.querySelector('.mbar button') ; document.querySelector('header .btn.primary').click(); if (!(await __w(() => document.querySelector('.modal'), 8000))) return false; const c = [...document.querySelectorAll('.modal .chip')].find((b) => b.innerText.trim() === '480p'); if (c) c.click(); document.querySelector('.modal .btn.primary.big').click(); return true; })()")
+step('export started', "(async () => { await __close(); __q('[data-t=\"export\"]').click(); if (!(await __w(() => __q('.modal'), 8000))) return false; __q('[data-t=\"res-480\"]')?.click(); await new Promise((r) => setTimeout(r, 300)); __q('[data-t=\"export-go\"]').click(); return !!(await __w(() => __q('.run'), 15000)); })()")
 t0 = time.time()
-info = step('export finished', "(async () => { const ok = await __w(() => document.querySelector('.okc') || document.querySelector('.run .warn'), 840000); const done = !!document.querySelector('.okc'); return done ? (document.querySelector('.run .muted')?.innerText || 'done') : false; })()", 880)
+info = step('export finished', "(async () => { const ok = await __w(() => __q('.okc') || __q('.run .warn'), 840000); const done = !!__q('.okc'); return done ? (__q('.run .muted')?.innerText || 'done') : false; })()", 880)
 res['exportSeconds'] = round(time.time() - t0)
-step('saved to gallery', "(async () => { const b = document.querySelector('.modal .btn.primary.big'); if (!b) return false; b.click(); const ok = await __w(() => /Saved/.test(document.querySelector('.run .muted')?.innerText || ''), 90000); return ok ? document.querySelector('.run .muted').innerText : false; })()", 120)
+step('saved to gallery', "(async () => { const b = __q('.run .btn.primary.big'); if (!b) return false; b.click(); const ok = await __w(() => /Saved/.test(__q('.run .muted')?.innerText || ''), 90000); return ok ? __q('.run .muted').innerText : false; })()", 120)
 time.sleep(1); shot('android-export.png')
+step('save before leaving', "(async () => { [...document.querySelectorAll('.run .btn.big')].pop().click(); await new Promise((r) => setTimeout(r, 500)); __q('[data-t=\"back\"]').click(); if (!(await __w(() => __q('[data-t=\"leave\"]'), 8000))) return false; __q('[data-t=\"leave-save\"]').click(); if (!(await __w(() => __q('.home'), 15000))) return false; await new Promise((r) => setTimeout(r, 600)); return __n('[data-t=\"project\"]'); })()")
+time.sleep(1); shot('android-projects.png')
 files = adb('shell', 'ls', '-la', '/sdcard/Movies/Glowcut/')
 res['gallery'] = files
 res['ok'] = '.mp4' in files or '.webm' in files

@@ -15,7 +15,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {
-    if (r.ok && (url.pathname.includes('/assets/') || /\.(png|svg|webmanifest|woff2)$/.test(url.pathname))) { const c = r.clone(); caches.open(CACHE).then((cc) => cc.put(req, c)); }
+    if (r.ok && (url.pathname.includes('/assets/') || /\.(png|svg|webp|webmanifest|woff2)$/.test(url.pathname))) { const c = r.clone(); caches.open(CACHE).then((cc) => cc.put(req, c)); }
     return r;
   })));
 });

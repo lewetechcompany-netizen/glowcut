@@ -156,6 +156,19 @@ jobs:
           fi
           cat "$GLOWCUT_SMOKE_OUT"
           grep -q '"ok":true' "$GLOWCUT_SMOKE_OUT"
+      - name: Close check ("save before you leave?")
+        working-directory: desktop
+        shell: bash
+        run: |
+          OUTDIR="$(cd ../out && (pwd -W 2>/dev/null || pwd))"
+          export GLOWCUT_SMOKE_OUT="$OUTDIR/desktop-close-${{ runner.os }}.json"
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a dist/linux-unpacked/glowcut --smoke-close --no-sandbox || true
+          elif [ "$RUNNER_OS" = "Windows" ]; then ./dist/win-unpacked/Glowcut.exe --smoke-close || true
+          else "$(find dist -maxdepth 2 -name 'Glowcut.app' | head -n 1)/Contents/MacOS/Glowcut" --smoke-close || true
+          fi
+          cat "$GLOWCUT_SMOKE_OUT" || true
+          # Required on Linux, where it is also run before every release; recorded on the other two.
+          if [ "$RUNNER_OS" = "Linux" ]; then grep -q '"ok":true' "$GLOWCUT_SMOKE_OUT"; fi
       - name: Collect
         if: always()
         shell: bash

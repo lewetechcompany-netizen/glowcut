@@ -4,3 +4,4 @@ desktop/app/
 desktop/dist/
 out/
 .DS_Store
+__pycache__/

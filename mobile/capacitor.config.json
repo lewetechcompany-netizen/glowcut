@@ -2,7 +2,7 @@
   "appId": "info.lewetech.glowcut",
   "appName": "Glowcut",
   "webDir": "www",
-  "backgroundColor": "#e9ecef",
+  "backgroundColor": "#0c0d0f",
   "android": { "allowMixedContent": false },
   "ios": { "contentInset": "never", "scrollEnabled": false }
 }

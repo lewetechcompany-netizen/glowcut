@@ -1,6 +1,6 @@
 {
   "name": "glowcut-mobile",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Android and iOS shells for Glowcut. The editor itself is the web build in ../docs/app.",
   "scripts": {
